@@ -638,6 +638,14 @@ function cell(col) {
         .map((o, i) => `<option${i === 0 ? ' selected' : ''}>${o}</option>`).join('') +
       '</select>';
   }
+  /* A column whose answers are a fixed list (CLA's Organism: Human or Mouse).
+   * Typed free, a species has to be read and corrected before it can be looked
+   * up in the reference database. */
+  const fixed = (APP.column_options || {})[col];
+  if (fixed) {
+    return `<select data-col="${col}"><option value=""></option>` +
+      fixed.map(o => `<option>${o}</option>`).join('') + '</select>';
+  }
   if (col === APP.quant_column) {
     return `<select data-col="${col}"><option value=""></option>` +
       APP.quant_options.map(o => `<option>${o}</option>`).join('') + '</select>';

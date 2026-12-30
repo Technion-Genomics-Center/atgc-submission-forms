@@ -505,11 +505,25 @@ RULES = {
     # ── no bioinformatics question at all, doc 05 §12.5 ─────────────────────
     "cell-line-authentication": dict(analysis=None, no_analysis_question=True,
          # Nitsan, 2026-08-19. CLA extracts from cell lines and nothing else,
-         # so: no "tissue weight" (there is no tissue), no organism (the cell
-         # line names it), and no experimental group - CLA is per-line
-         # identification, not a comparison, which is why §16.3 already exempts
-         # its own table from that column.
-         extraction_columns=["Sample name", "# cells", "Remarks"],
+         # so: no "tissue weight" (there is no tissue), and no experimental
+         # group - CLA is per-line identification, not a comparison, which is
+         # why §16.3 already exempts its own table from that column.
+         #
+         # Organism, though, is back (Nitsan, 2026-12-30). The 2026-08-19 note
+         # said the cell line names its own species, which held while the
+         # service authenticated human lines only. It now authenticates mouse
+         # lines too, and the reference database is searched per species, so
+         # the form has to say which - a line named in a paper is not a name
+         # the lab can resolve to a species on its own.
+         extraction_columns=["Sample name", "# cells", "Organism", "Remarks"],
+         # The researcher who sends ready DNA answers it too: the species is a
+         # property of the line, not of who extracted it. After the name, where
+         # the extraction table also carries it - it identifies the sample.
+         add_columns=[dict(column="Organism", after="Sample name")],
+         # Two answers exist and no third is coming: the service is offered for
+         # these two species. A dropdown also keeps "mouse ", "Mus musculus"
+         # and "mice" out of a field that has to match a database.
+         column_options={"Organism": ["Human", "Mouse"]},
          # One extraction service exists for cell lines, so the kit dropdown
          # would have a single answer. Ask Yes/No and stop.
          extraction_no_kit=True,

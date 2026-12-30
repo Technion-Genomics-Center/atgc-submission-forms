@@ -390,12 +390,28 @@ def build_spec(app, surveyed):
     # Columns the workbook never had. The Q/Q workbook asks only for a name and
     # remarks, but the service IS measuring, so the researcher must be able to
     # state what they already measured and on what.
+    # An entry is either a name - landing before Remarks, where anything the
+    # table did not think to ask already goes - or dict(column=, after=) when
+    # the column belongs somewhere specific. CLA's Organism identifies the
+    # sample, so it sits with the name, not with the measurements.
     for col in app.get("add_columns", []):
-        if col not in columns:
+        name = col if isinstance(col, str) else col["column"]
+        after = None if isinstance(col, str) else col.get("after")
+        if name in columns:
+            continue
+        if after is not None:
+            if after not in columns:
+                raise SystemExit(
+                    f"{app['slug']}: add_columns puts {name!r} after {after!r}, "
+                    f"which is not a column of this table. The layout it "
+                    f"borrows from has changed; fix the registry rather than "
+                    f"leaving a dead rule.")
+            pos = columns.index(after) + 1
+        else:
             pos = next((i for i, c in enumerate(columns)
                         if c.lower().startswith("remarks")), len(columns))
-            columns.insert(pos, col)
-            report["added"].append(f"column added: {col}")
+        columns.insert(pos, name)
+        report["added"].append(f"column added: {name}")
 
     for drop in app.get("drop_columns", []):
         if drop in columns:
@@ -600,6 +616,9 @@ def build_spec(app, surveyed):
         # A per-sample "which instrument" column, added only when more than
         # one instrument is ordered (doc 05 §16.8).
         "run_on_column": app.get("run_on_column"),
+        # Columns whose answers are a fixed list. The page renders these as a
+        # dropdown instead of free text; nothing else in the payload changes.
+        "column_options": app.get("column_options"),
         # Facts about the pool as a whole, above the sample table (doc 05 §16.10).
         "pool_fields": app.get("pool_fields"),
         # Read lengths asked directly, replacing Run mode (doc 05 §16.12).
