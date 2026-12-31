@@ -58,11 +58,23 @@ const HEADER_FIELDS = [
     help: 'Only Technion accounts pay by budget number. Leave blank otherwise.' },
 ];
 
-/* Sample naming — the rules Samplesheet_generator already enforces. */
-const ILLEGAL = /[^A-Za-z0-9_.]/;
+/* Sample naming — the rules Samplesheet_generator already enforces, because a
+ * sample name becomes a column in an Illumina sample sheet and a folder on the
+ * share.
+ *
+ * Hyphens are the one rule a form can lift (Nitsan, 2026-12-30). Nothing on
+ * cell-line authentication is sequenced, so no sample sheet is ever written
+ * from it - and cell lines are named with hyphens, MDA-MB-231 and NCI-H460,
+ * so the rule was rejecting the names the service exists to identify. A
+ * hyphen is safe in a folder name; the rest of the list is not. */
+const ILLEGAL = APP.name_allows_hyphen ? /[^A-Za-z0-9_.-]/ : /[^A-Za-z0-9_.]/;
 const NAMING_TEXT =
-  'Sample names must be unique, and may use letters, numbers, underscore ' +
-  'and full stop only — no spaces, no hyphens, and none of / \\ : * ? " < > |';
+  (APP.allow_duplicate_names ? 'Sample names may use letters, numbers, '
+                             : 'Sample names must be unique, and may use letters, numbers, ') +
+  'underscore' + (APP.name_allows_hyphen ? ', hyphen' : '') +
+  ' and full stop only — no spaces, ' +
+  (APP.name_allows_hyphen ? '' : 'no hyphens, ') +
+  'and none of / \\ : * ? " < > |';
 
 /* Plates are 96 or 384, and multi-plate submissions do happen. Typing beyond
  * a plate is miserable, so past this many rows we point at the upload route —

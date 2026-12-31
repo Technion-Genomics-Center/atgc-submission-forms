@@ -524,6 +524,14 @@ RULES = {
          # these two species. A dropdown also keeps "mouse ", "Mus musculus"
          # and "mice" out of a field that has to match a database.
          column_options={"Organism": ["Human", "Mouse"]},
+         # Nitsan, 2026-12-30: "that's ok because they are not sequenced".
+         # The no-hyphen rule exists because a sample name becomes a column in
+         # an Illumina sample sheet. Nothing here is sequenced, so no sample
+         # sheet is ever written - and cell lines are NAMED with hyphens
+         # (MDA-MB-231, NCI-H460), so the rule was rejecting the very names
+         # this service identifies. Only the hyphen is lifted: the rest of the
+         # list would still break a folder name on the share.
+         name_allows_hyphen=True,
          # One extraction service exists for cell lines, so the kit dropdown
          # would have a single answer. Ask Yes/No and stop.
          extraction_no_kit=True,

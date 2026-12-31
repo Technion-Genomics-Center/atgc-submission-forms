@@ -619,6 +619,9 @@ def build_spec(app, surveyed):
         # Columns whose answers are a fixed list. The page renders these as a
         # dropdown instead of free text; nothing else in the payload changes.
         "column_options": app.get("column_options"),
+        # A hyphen in a sample name, for a form whose samples never reach an
+        # Illumina sample sheet. Everything else in the naming rule stands.
+        "name_allows_hyphen": bool(app.get("name_allows_hyphen")),
         # Facts about the pool as a whole, above the sample table (doc 05 §16.10).
         "pool_fields": app.get("pool_fields"),
         # Read lengths asked directly, replacing Run mode (doc 05 §16.12).
